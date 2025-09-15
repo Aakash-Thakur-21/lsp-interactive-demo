@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn Liskov Substitution Principle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px 15px 0 0;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            background: white;
+            padding: 40px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .simple-explanation {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .simple-explanation h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .simple-explanation p {
+            font-size: 1.3em;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .interactive-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .demo-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .demo-box.good {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .demo-box.bad {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .demo-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .demo-box.good .demo-title {
+            color: #155724;
+        }
+
+        .demo-box.bad .demo-title {
+            color: #721c24;
+        }
+
+        .bird-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .bird {
+            font-size: 3em;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: inline-block;
+        }
+
+        .bird:hover {
+            transform: scale(1.2);
+        }
+
+        .fly-button {
+            background: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .fly-button:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .quiz-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e6f3ff;
+            border-radius: 10px;
+            border-left: 4px solid #007bff;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flying-animation {
+            animation: fly 2s ease-in-out;
+        }
+
+        @keyframes fly {
+            0% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(50px) translateY(-30px); }
+            100% { transform: translateX(100px) translateY(0); }
+        }
+
+        .shake-animation {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .code-example {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+        }
+
+        .code-good {
+            border-left: 4px solid #28a745;
+        }
+
+        .code-bad {
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦅 Liskov Substitution Principle</h1>
+            <p>Learn LSP through interactive examples and simple explanations!</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('basics')">🎯 The Basics</button>
+            <button class="tab" onclick="showTab('demo')">🔄 Interactive Demo</button>
+            <button class="tab" onclick="showTab('quiz')">🧠 Quiz</button>
+            <button class="tab" onclick="showTab('examples')">💻 Code Examples</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- Basics Tab -->
+            <div id="basics" class="tab-panel active">
+                <div class="simple-explanation">
+                    <h2>What is LSP in Simple Terms?</h2>
+                    <p>If you can use a parent class somewhere, you should be able to use any of its child classes in the same place without breaking anything!</p>
+                </div>
+
+                <h3>🍕 Pizza Shop Analogy</h3>
+                <p style="font-size: 1.2em; line-height: 1.6; margin: 20px 0;">
+                    Imagine you run a pizza shop. You promise customers they can order any "Pizza" and it will be round and sliceable. 
+                    But then you make a "SquarePizza" that's actually rectangular... customers expect round pizzas, so this breaks your promise!
+                </p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0;">
+                    <div style="text-align: center; padding: 20px; background: #d4edda; border-radius: 15px;">
+                        <div style="font-size: 4em;">🍕</div>
+                        <h4 style="color: #155724;">Good: Round Pizza</h4>
+                        <p>Meets customer expectations!</p>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: #f8d7da; border-radius: 15px;">
+                        <div style="font-size: 4em;">📦</div>
+                        <h4 style="color: #721c24;">Bad: Square "Pizza"</h4>
+                        <p>Breaks customer expectations!</p>
+                    </div>
+                </div>
+
+                <h3>📋 The Three Key Rules</h3>
+                <div style="display: grid; gap: 20px; margin: 20px 0;">
+                    <div style="background: #e6f3ff; padding: 20px; border-radius: 10px; border-left: 4px solid #007bff;">
+                        <h4>1. 🔄 Substitutability</h4>
+                        <p>Child classes must work exactly where parent classes work</p>
+                    </div>
+                    <div style="background: #fff3cd; padding: 20px; border-radius: 10px; border-left: 4px solid #ffc107;">
+                        <h4>2. 📝 Keep Promises</h4>
+                        <p>Don't break the "contract" that the parent class established</p>
+                    </div>
+                    <div style="background: #d1ecf1; padding: 20px; border-radius: 10px; border-left: 4px solid #17a2b8;">
+                        <h4>3. 🚫 No Surprise Exceptions</h4>
+                        <p>Don't throw unexpected errors that the parent wouldn't throw</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Demo Tab -->
+            <div id="demo" class="tab-panel">
+                <h2 style="text-align: center; margin-bottom: 30px;">🦅 Bird Flying Demo</h2>
+                
+                <div class="interactive-demo">
+                    <div class="demo-box good">
+                        <div class="demo-title">✅ Good Example</div>
+                        <div class="bird-container">
+                            <div class="bird" id="sparrow">🐦</div>
+                            <div>Sparrow</div>
+                            <button class="fly-button" onclick="makeBirdFly('sparrow', true)">Make it Fly!</button>
+                            <div class="result" id="sparrow-result"></div>
+                        </div>
+                    </div>
+
+                    <div class="demo-box bad">
+                        <div class="demo-title">❌ Bad Example</div>
+                        <div class="bird-container">
+                            <div class="bird" id="ostrich">🦆</div>
+                            <div>Ostrich (pretending to be a flying bird)</div>
+                            <button class="fly-button" onclick="makeBirdFly('ostrich', false)">Make it Fly!</button>
+                            <div class="result" id="ostrich-result"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin: 30px 0;">
+                    <h3>🎯 What's Happening Here?</h3>
+                    <p style="font-size: 1.1em; line-height: 1.6;">
+                        Both Sparrow and Ostrich inherit from "Bird" class. If LSP is followed properly, 
+                        both should behave consistently when we call the fly() method. The Sparrow works fine, 
+                        but the Ostrich breaks our expectations by throwing an error!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quiz Tab -->
+            <div id="quiz" class="tab-panel">
+                <div class="quiz-container">
+                    <div class="question">
+                        🤔 Which of these scenarios violates the Liskov Substitution Principle?
+                    </div>
+                    
+                    <div class="options">
+                        <div class="option" onclick="selectAnswer(this, false)">
+                            A duck that can fly when asked to fly
+                        </div>
+                        <div class="option" onclick="selectAnswer(this, false)">
+                            A car that can start when the start() method is called
+                        </div>
+                        <div class="option" onclick="selectAnswer(this, true)">
+                            A penguin that throws an error when asked to fly (but inherits from a "FlyingBird" class)
+                        </div>
+                        <div class="option" onclick="selectAnswer(this, false)">
+                            A sports car that goes faster than a regular car
+                        </div>
+                    </div>
+
+                    <div class="explanation" id="quiz-explanation">
+                        <h4>💡 Explanation:</h4>
+                        <p>The penguin violates LSP because it inherits from "FlyingBird" but can't actually fly. 
+                        If someone expects all FlyingBirds to be able to fly, the penguin breaks that expectation. 
+                        A better design would be to have separate hierarchies for flying and non-flying birds!</p>
+                    </div>
+                </div>
+
+                <div class="quiz-container">
+                    <div class="question">
+                        🎯 What's the main goal of the Liskov Substitution Principle?
+                    </div>
+                    
+                    <div class="options" id="quiz2">
+                        <div class="option" onclick="selectAnswer2(this, false)">
+                            Make code run faster
+                        </div>
+                        <div class="option" onclick="selectAnswer2(this, true)">
+                            Ensure child classes can replace parent classes without breaking the program
+                        </div>
+                        <div class="option" onclick="selectAnswer2(this, false)">
+                            Make classes have more methods
+                        </div>
+                        <div class="option" onclick="selectAnswer2(this, false)">
+                            Reduce the number of classes needed
+                        </div>
+                    </div>
+
+                    <div class="explanation" id="quiz2-explanation">
+                        <h4>🎯 Correct!</h4>
+                        <p>LSP ensures that you can substitute any subclass for its parent class without the calling code knowing the difference or breaking. This makes your code more reliable and maintainable!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Examples Tab -->
+            <div id="examples" class="tab-panel">
+                <h2>💻 Code Examples</h2>
+                
+                <h3 style="color: #dc3545;">❌ Bad Example (Violates LSP)</h3>
+                <div class="code-example code-bad">
+<pre>// This violates LSP!
+class Bird {
+    fly() {
+        return "Flying high!";
+    }
+}
+
+class Ostrich extends Bird {
+    fly() {
+        throw new Error("I can't fly!"); // 💥 Breaks expectations!
+    }
+}</pre>
+                </div>
+
+                <h3 style="color: #28a745;">✅ Good Example (Follows LSP)</h3>
+                <div class="code-example code-good">
+<pre>// This follows LSP!
+class Bird {
+    move() {
+        return "Moving around";
+    }
+}
+
+class FlyingBird extends Bird {
+    fly() {
+        return "Flying high!";
+    }
+}
+
+class Sparrow extends FlyingBird {
+    fly() {
+        return "Sparrow flying!"; // ✅ Works as expected
+    }
+}
+
+class Ostrich extends Bird {
+    run() {
+        return "Running fast!"; // ✅ Ostrich does what ostriches do
+    }
+}</pre>
+                </div>
+
+                <div style="background: #e6f3ff; padding: 25px; border-radius: 15px; margin: 20px 0;">
+                    <h4>🔑 Key Takeaway</h4>
+                    <p style="font-size: 1.1em; line-height: 1.6;">
+                        In the good example, we created separate hierarchies. Flying birds can fly, 
+                        and non-flying birds like ostriches don't pretend they can fly. This way, 
+                        no one's expectations get broken!
+                    </p>
+                </div>
+
+                <h3>🛠️ Another Real-World Example</h3>
+                <div class="code-example code-bad">
+<pre>// Bad: Rectangle-Square problem
+class Rectangle {
+    setWidth(w) { this.width = w; }
+    setHeight(h) { this.height = h; }
+}
+
+class Square extends Rectangle {
+    setWidth(w) { 
+        this.width = w; 
+        this.height = w; // Side effect! 💥
+    }
+}</pre>
+                </div>
+
+                <div class="code-example code-good">
+<pre>// Good: Use interfaces/contracts
+interface Shape {
+    area();
+}
+
+class Rectangle implements Shape {
+    constructor(width, height) {
+        this.width = width;
+        this.height = height;
+    }
+    area() { return this.width * this.height; }
+}
+
+class Square implements Shape {
+    constructor(side) {
+        this.side = side;
+    }
+    area() { return this.side * this.side; }
+}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tab panels
+            const panels = document.querySelectorAll('.tab-panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected panel and activate tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function makeBirdFly(birdType, canFly) {
+            const bird = document.getElementById(birdType);
+            const result = document.getElementById(birdType + '-result');
+            
+            if (canFly) {
+                bird.classList.add('flying-animation');
+                result.className = 'result success';
+                result.textContent = '🎉 Flying successfully!';
+                
+                setTimeout(() => {
+                    bird.classList.remove('flying-animation');
+                }, 2000);
+            } else {
+                bird.classList.add('shake-animation');
+                result.className = 'result error';
+                result.textContent = '💥 Error: Can\'t fly! LSP violated!';
+                
+                setTimeout(() => {
+                    bird.classList.remove('shake-animation');
+                }, 500);
+            }
+        }
+
+        function selectAnswer(element, isCorrect) {
+            // Remove previous selections
+            const options = element.parentNode.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            // Mark the selected answer
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                // Also highlight the correct answer
+                options.forEach(opt => {
+                    if (opt.textContent.includes('penguin')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            // Show explanation
+            document.getElementById('quiz-explanation').classList.add('show');
+        }
+
+        function selectAnswer2(element, isCorrect) {
+            // Remove previous selections
+            const options = element.parentNode.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+            
+            // Mark the selected answer
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                // Also highlight the correct answer
+                options.forEach(opt => {
+                    if (opt.textContent.includes('child classes can replace')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            // Show explanation
+            document.getElementById('quiz2-explanation').classList.add('show');
+        }
+    </script>
+</body>
+</html>
